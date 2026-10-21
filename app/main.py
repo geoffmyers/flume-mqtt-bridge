@@ -325,8 +325,12 @@ def fetch_last_minute_flow(
 
 
 def fetch_usage_alerts(user_id: int, token: str, limit: int = 50) -> list[dict]:
+    # Flume returns /usage-alerts OLDEST first unless told otherwise, so once
+    # an account holds more than `limit` alerts a plain `?limit=` request never
+    # sees a new alert again and the Smart Leak entities freeze silently.
+    # `sort_direction=DESC` asks for the newest `limit` instead.
     data = _get(
-        f"{FLUME_BASE}/users/{user_id}/usage-alerts?limit={limit}",
+        f"{FLUME_BASE}/users/{user_id}/usage-alerts?limit={limit}&sort_direction=DESC",
         headers={"Authorization": f"Bearer {token}"},
     )
     return data.get("data") or []
@@ -334,7 +338,8 @@ def fetch_usage_alerts(user_id: int, token: str, limit: int = 50) -> list[dict]:
 
 def fetch_notifications(user_id: int, token: str, limit: int = 50) -> list[dict]:
     data = _get(
-        f"{FLUME_BASE}/users/{user_id}/notifications?limit={limit}",
+        # Newest first for the same reason as fetch_usage_alerts.
+        f"{FLUME_BASE}/users/{user_id}/notifications?limit={limit}&sort_direction=DESC",
         headers={"Authorization": f"Bearer {token}"},
     )
     return data.get("data") or []

@@ -35,6 +35,10 @@ timestamp. When the most recent leak-flagged alert for a sensor is more
 recent than `LEAK_HOLD_SECONDS`, the `Smart Leak Active` binary_sensor is
 held `ON`; it clears once that window elapses without a newer alert.
 
+Both `/usage-alerts` and `/notifications` are requested with
+`sort_direction=DESC`: Flume returns them oldest first by default, so a plain
+`?limit=100` on an account with more than 100 alerts would never see a new one.
+
 ## Module layout
 
 | Path | Role |

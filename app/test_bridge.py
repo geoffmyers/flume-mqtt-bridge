@@ -219,5 +219,31 @@ class TestParseTzWarning(unittest.TestCase):
         self.assertEqual(main._parse_tz("Not/ARealZone", None), timezone.utc)
 
 
+# -------------------------------------------------------------- fetch ordering
+
+
+class TestFetchNewestFirst(unittest.TestCase):
+    """Flume returns /usage-alerts and /notifications oldest first by default,
+    so an account with more than `limit` alerts never saw a new one."""
+
+    def _urls(self, fn):
+        seen = []
+        orig = main._get
+        main._get = lambda url, headers=None: seen.append(url) or {"data": []}
+        try:
+            fn(1, "token", limit=100)
+        finally:
+            main._get = orig
+        return seen
+
+    def test_usage_alerts_request_newest_first(self):
+        (url,) = self._urls(main.fetch_usage_alerts)
+        self.assertIn("sort_direction=DESC", url)
+
+    def test_notifications_request_newest_first(self):
+        (url,) = self._urls(main.fetch_notifications)
+        self.assertIn("sort_direction=DESC", url)
+
+
 if __name__ == "__main__":
     unittest.main()
